@@ -3,36 +3,14 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using MMOR.NET.Bits;
 
 #pragma warning disable CA2263
 // Prefer generic overload when type is known
 // not an API in netstandar2.1
 namespace MMOR.NET.Utilities {
 public static partial class Utilities {
-  /**
-   * <summary>
-   * Determines whether a bitmask contains a specified flag, with special handling
-   * for the <c>0</c> flag.
-   * </summary>
-   * <typeparam name="T">Enum type representing flags.</typeparam>
-   * <param name="bitmask">The bitmask to test.</param>
-   * <param name="flag">The flag to check for.</param>
-   * <returns>
-   * <c>true</c> if the <paramref name="bitmask"/> contains <paramref name="flag"/>.
-   * When <paramref name="flag"/> is <c>0</c>, returns <c>true</c> only if
-   * <paramref name="bitmask"/> is also <c>0</c>.
-   * </returns>
-   * */
-  // Do not use Convert.ToInt() for the Enum checking,
-  // .. the conversion demands a Garbage Collection and not ideal for Simulations
-  public static bool ContainsFlag<T>(this T bitmask, T flag)
-      where T : struct, Enum {
-    return EqualityComparer<T>.Default.Equals(flag, (T)Enum.ToObject(typeof(T), 0))
-               ? EqualityComparer<T>.Default.Equals(bitmask, (T)Enum.ToObject(typeof(T), 0))
-               : bitmask.HasFlag(flag);
-  }
-
-  /// <inheritdoc cref="ContainsFlag{T}(T, T)"/>
+  /// <inheritdoc cref="EnumOps.ContainsFlag{T}(T, T)"/>
   public static bool ContainsFlag(this int bitmask, int flag) {
     return flag == 0 ? bitmask == 0 : (bitmask & flag) == flag;
   }
@@ -53,8 +31,7 @@ public static partial class Utilities {
     int max = 0;
     foreach (var flag in Enum.GetValues(typeof(T))) {
       int as_int = ((IConvertible)flag).ToInt32(null);
-      if (as_int > max)
-        max = as_int;
+      if (as_int > max) max = as_int;
     }
     return (max << 1) - 1;
   }
@@ -79,12 +56,11 @@ public static partial class Utilities {
    * */
   public static TElement? SafeGetFlag<TFlag, TElement>(
       this IReadOnlyDictionary<TFlag, TElement> dictionary, TFlag flag)
-      where TFlag : struct, Enum {
+      where TFlag : unmanaged, Enum {
     if (dictionary.TryGetValue(flag, out TElement? value))
       return value;
     foreach (KeyValuePair<TFlag, TElement> kvp in dictionary)
-      if (flag.ContainsFlag(kvp.Key))
-        return kvp.Value;
+      if (flag.ContainsFlag(kvp.Key)) return kvp.Value;
     return dictionary[default];
   }
 
@@ -106,7 +82,7 @@ public static partial class Utilities {
    * */
   public static IReadOnlyDictionary<TFlag, TElement> PrePopulateFlag<TFlag, TElement>(
       this Dictionary<TFlag, TElement> dictionary)
-      where TFlag : struct, Enum {
+      where TFlag : unmanaged, Enum {
     Type type    = typeof(TFlag);
     int max_flag = MaxFlag<TFlag>();
     var result   = new Dictionary<TFlag, TElement>();
@@ -149,7 +125,7 @@ public static partial class Utilities {
    * </returns>
    * */
   public static string ToStringAll<T>(this T bitmask, in string separator = " | ")
-      where T : struct, Enum {
+      where T : unmanaged, Enum {
     bool first_active        = true;
     StringBuilder str_result = new();
     // Add flags as string
@@ -162,8 +138,7 @@ public static partial class Utilities {
         first_active = false;
       }
     // If no flags were added, attach the default flag
-    if (str_result.Length <= 0)
-      return default(T).ToString();
+    if (str_result.Length <= 0) return default(T).ToString();
     // Remove last separator
     return str_result.ToString();
   }
@@ -181,12 +156,12 @@ public static partial class Utilities {
    * </returns>
    * */
   public static bool InList<T>(this IReadOnlyCollection<T> list_flags, T bitmask)
-      where T : struct, Enum {
+      where T : unmanaged, Enum {
     return list_flags.Count(x => bitmask.ContainsFlag(x)) != 0;
   }
 
   /// <inheritdoc cref="InList{T}(IReadOnlyCollection{T}, T)" />
   public static bool InList<T>(this T bitmask, IReadOnlyCollection<T> list_flags)
-      where T : struct, Enum => list_flags.InList(bitmask);
+      where T : unmanaged, Enum => list_flags.InList(bitmask);
 }
 }

@@ -106,6 +106,13 @@ public static class EnumOps {
     };
   }
 
+  /**
+   * <summary>
+   *  Determines whether a bitmask contains a specified flag. <br/>
+   *  If <paramref name="flag"/> is <c>0</c>, returns <c>true</c>
+   *  only if <paramref name="value"/> is <c>0</c>.
+   * </summary>
+   */
   [MethodImpl(MethodImplOptions.AggressiveInlining)]
   public static bool ContainsFlag<T>(this T value, T flag)
       where T : unmanaged, Enum {
