@@ -120,11 +120,15 @@ public static class EnumOps {
       return EqualityComparer<T>.Default.Equals(value, (T)Enum.ToObject(typeof(T), 0));
     else
       return Unsafe.SizeOf<T>() switch {
-        sizeof(byte)   => (BitCast<T, byte>(value) & BitCast<T, byte>(flag)) != 0,
-        sizeof(ushort) => (BitCast<T, ushort>(value) & BitCast<T, ushort>(flag)) != 0,
-        sizeof(uint)   => (BitCast<T, uint>(value) & BitCast<T, uint>(flag)) != 0,
-        sizeof(ulong)  => (BitCast<T, ulong>(value) & BitCast<T, ulong>(flag)) != 0,
-        _              => ThrowUnsupported2<T>(),
+        sizeof(byte) =>
+            (BitCast<T, byte>(value) & BitCast<T, byte>(flag)) == BitCast<T, byte>(flag),
+        sizeof(ushort) =>
+            (BitCast<T, ushort>(value) & BitCast<T, ushort>(flag)) == BitCast<T, ushort>(flag),
+        sizeof(uint) =>
+            (BitCast<T, uint>(value) & BitCast<T, uint>(flag)) == BitCast<T, uint>(flag),
+        sizeof(ulong) =>
+            (BitCast<T, ulong>(value) & BitCast<T, ulong>(flag)) == BitCast<T, ulong>(flag),
+        _ => ThrowUnsupported2<T>(),
       };
   }
 
