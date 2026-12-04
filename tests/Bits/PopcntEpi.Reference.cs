@@ -10,5 +10,13 @@ public partial class BitOpsTest {
     }
     return result;
   }
+
+  private static uint[] PopcountReference32(ReadOnlySpan<uint> lanes) {
+    uint[] result = new uint[lanes.Length];
+    for (int i = 0; i < lanes.Length; ++i) {
+      result[i] = (uint)BitOperations.PopCount(lanes[i]);
+    }
+    return result;
+  }
 }
 }
