@@ -4,6 +4,7 @@ using System;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using MMOR.Roslyn;
 
 #if !NETSTANDARD
 using System.Runtime.Intrinsics;
@@ -13,6 +14,8 @@ using System.Runtime.Intrinsics.X86;
 
 namespace MMOR.NET.Bits {
 public static partial class BitOps {
+  [TypeMarshalOverload(typeof(Vector<ulong>), typeof(Vector<long>), typeof(Vector),
+      nameof(Vector.AsVectorUInt64))]
   public static Vector<ulong> PopcntEpi64(this Vector<ulong> value) {
 #if !NETSTANDARD
     if (Vector512<ulong>.IsSupported && Vector<ulong>.Count == Vector512<ulong>.Count) {
@@ -33,6 +36,8 @@ public static partial class BitOps {
 
 #if !NETSTANDARD
   [MethodImpl(MethodImplOptions.AggressiveInlining)]
+  [TypeMarshalOverload(typeof(Vector512<ulong>), typeof(Vector512<long>), typeof(Vector512),
+      nameof(Vector512.AsUInt64))]
   public static Vector512<ulong> PopcntEpi64(this Vector512<ulong> value) {
     if (Avx512BW.IsSupported) {
       Vector512<byte> lut = Vector512.Create(Vector256.Create(kPopcntByteLut, kPopcntByteLut),
@@ -59,6 +64,8 @@ public static partial class BitOps {
   }
 
   [MethodImpl(MethodImplOptions.AggressiveInlining)]
+  [TypeMarshalOverload(typeof(Vector256<ulong>), typeof(Vector256<long>), typeof(Vector256),
+      nameof(Vector256.AsUInt64))]
   public static Vector256<ulong> PopcntEpi64(this Vector256<ulong> value) {
     if (Avx2.IsSupported) {
       Vector256<byte> lut = Vector256.Create(kPopcntByteLut, kPopcntByteLut);
@@ -87,6 +94,8 @@ public static partial class BitOps {
       Vector128.Create((byte)0, 1, 1, 2, 1, 2, 2, 3, 1, 2, 2, 3, 2, 3, 3, 4);
 
   [MethodImpl(MethodImplOptions.AggressiveInlining)]
+  [TypeMarshalOverload(typeof(Vector128<ulong>), typeof(Vector128<long>), typeof(Vector128),
+      nameof(Vector128.AsUInt64))]
   public static Vector128<ulong> PopcntEpi64(this Vector128<ulong> value) {
     if (AdvSimd.IsSupported) {
       Vector128<byte> cnt = AdvSimd.PopCount(value.AsByte());
