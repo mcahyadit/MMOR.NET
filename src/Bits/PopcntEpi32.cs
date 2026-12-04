@@ -23,7 +23,7 @@ public static partial class BitOps {
       return PopcntEpi32(value.AsVector128()).AsVector();
     }
 #endif
-    Span<Vector<uint>> tmp = MemoryMarshal.CreateSpan(ref value, Vector<uint>.Count);
+    Span<Vector<uint>> tmp = MemoryMarshal.CreateSpan(ref value, 1);
     Span<uint> result      = MemoryMarshal.Cast<Vector<uint>, uint>(tmp);
     for (int i = 0; i < result.Length; ++i) {
       result[i] = (uint)BitOperations.PopCount(result[i]);
