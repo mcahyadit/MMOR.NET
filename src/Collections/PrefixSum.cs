@@ -1,7 +1,10 @@
 using System;
 using System.Runtime.InteropServices;
+
+#if !NETSTANDARD
 using System.Runtime.Intrinsics;
 using System.Runtime.Intrinsics.Arm;
+#endif
 
 namespace MMOR.NET.Collections {
 public static partial class CollectionUtils {
