@@ -45,7 +45,8 @@ public static partial class BitOps {
       Vector512<byte> m   = Vector512.Create((byte)0x0F);
 
       Vector512<byte> lo = value.AsByte() & m;
-      Vector512<byte> hi = (value >> 4).AsByte() & m;
+      // NOTE: operator Vector256<T>.ShiftRight does not lower into Avx2 ins in dotnet-8
+      Vector512<byte> hi = Avx512F.ShiftRightLogical(value, 4).AsByte() & m;
 
       Vector512<byte> cnt = Avx512BW.Shuffle(lut, lo) + Avx512BW.Shuffle(lut, hi);
       return Avx512BW.SumAbsoluteDifferences(cnt, Vector512<byte>.Zero).AsUInt64();
@@ -72,7 +73,8 @@ public static partial class BitOps {
       Vector256<byte> m   = Vector256.Create((byte)0x0F);
 
       Vector256<byte> lo = value.AsByte() & m;
-      Vector256<byte> hi = (value >> 4).AsByte() & m;
+      // NOTE: operator Vector256<T>.ShiftRight does not lower into Avx2 ins in dotnet-8
+      Vector256<byte> hi = Avx2.ShiftRightLogical(value, 4).AsByte() & m;
 
       Vector256<byte> cnt = Avx2.Shuffle(lut, lo) + Avx2.Shuffle(lut, hi);
       return Avx2.SumAbsoluteDifferences(cnt, Vector256<byte>.Zero).AsUInt64();
@@ -107,7 +109,8 @@ public static partial class BitOps {
       Vector128<byte> m   = Vector128.Create((byte)0x0F);
 
       Vector128<byte> lo = value.AsByte() & m;
-      Vector128<byte> hi = (value >> 4).AsByte() & m;
+      // NOTE: operator Vector128<T>.ShiftRight does not lower into Sse2 ins in dotnet-8
+      Vector128<byte> hi = Sse2.ShiftRightLogical(value, 4).AsByte() & m;
 
       Vector128<byte> cnt = Ssse3.Shuffle(lut, lo) + Ssse3.Shuffle(lut, hi);
       return Sse2.SumAbsoluteDifferences(cnt, Vector128<byte>.Zero).AsUInt64();
