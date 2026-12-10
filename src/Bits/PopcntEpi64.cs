@@ -104,7 +104,7 @@ public static partial class BitOps {
       return AdvSimd.AddPairwiseWidening(
           AdvSimd.AddPairwiseWidening(AdvSimd.AddPairwiseWidening(cnt)));
     }
-    if (Sse2.IsSupported) {
+    if (Ssse3.IsSupported) {
       Vector128<byte> lut = kPopcntByteLut;
       Vector128<byte> m   = Vector128.Create((byte)0x0F);
 
