@@ -9,9 +9,9 @@ public static class Program {
     ManualConfig config = DefaultConfig
                               .Instance  //
                               .AddJob(Job.Default.WithRuntime(CoreRuntime.Core10_0))
-                              .AddJob(Job.Default.WithRuntime(NativeAotRuntime.Net10_0))
-                              .AddJob(Job.Default.WithRuntime(CoreRuntime.Core80))
-                              .AddJob(Job.Default.WithRuntime(NativeAotRuntime.Net80));
+                              // .AddJob(Job.Default.WithRuntime(NativeAotRuntime.Net10_0))
+                              .AddJob(Job.Default.WithRuntime(CoreRuntime.Core80));
+    // .AddJob(Job.Default.WithRuntime(NativeAotRuntime.Net80));
     BenchmarkSwitcher.FromAssembly(typeof(Program).Assembly).Run(args, config);
   }
 }
