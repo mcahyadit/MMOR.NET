@@ -5,6 +5,8 @@ using System.Numerics;
 using System.Runtime.CompilerServices;
 
 #if !NETSTANDARD
+using System.Runtime.Intrinsics;
+using System.Runtime.Intrinsics.X86;
 using System.Runtime.Intrinsics.Arm;
 #endif
 
@@ -29,7 +31,23 @@ public static partial class BitOps {
       return ArmBase.ReverseElementBits(value);
     }
 #endif
+#if NET10_0_OR_GREATER
+    if (Gfni.IsSupported) {
+      Vector128<byte> as_bytes = Vector128.Create(value).AsByte();
+      Vector128<byte> rev_matrix =
+          Vector128
+              .Create(0b10000000_01000000_00100000_00010000_00001000_00000100_00000010_00000001)
+              .AsByte();
+      return BinaryPrimitives.ReverseEndianness(
+          Gfni.GaloisFieldAffineTransform(as_bytes, rev_matrix, 0).AsUInt32()[0]);
+    }
+#endif
+    return ReverseBitsSw(value);
+  }
 
+  [Pure]
+  [MethodImpl(MethodImplOptions.AggressiveInlining)]
+  public static uint ReverseBitsSw(uint value) {
     value = ((value >> 1) & 0x55555555) | ((value & 0x55555555) << 1);
     value = ((value >> 2) & 0x33333333) | ((value & 0x33333333) << 2);
     value = ((value >> 4) & 0x0F0F0F0F) | ((value & 0x0F0F0F0F) << 4);
@@ -39,10 +57,8 @@ public static partial class BitOps {
   [Pure]
   [MethodImpl(MethodImplOptions.AggressiveInlining)]
   public static uint ReverseBits(uint value, int length) {
-    if (length == 32)
-      return ReverseBits(value);
-    if (length == 0)
-      return value;
+    if (length == 32) return ReverseBits(value);
+    if (length == 0) return value;
     if ((uint)length > 32)
       throw new ArgumentOutOfRangeException(nameof(length), length, "[ERROR]: length: [0, 32]");
 
@@ -61,8 +77,7 @@ public static partial class BitOps {
       throw new ArgumentOutOfRangeException(nameof(length), length,
           $"[ERROR]: length: [0, {32 - start}]");
     }
-    if (length <= 1)
-      return value;
+    if (length <= 1) return value;
 
     uint mask     = Bzhi32(~0u, length) << start;
     uint reversed = BitOperations.RotateLeft(ReverseBits(value), 2 * start + length);
@@ -77,7 +92,23 @@ public static partial class BitOps {
       return ArmBase.Arm64.ReverseElementBits(value);
     }
 #endif
+#if NET10_0_OR_GREATER
+    if (Gfni.IsSupported) {
+      Vector128<byte> as_bytes = Vector128.Create(value).AsByte();
+      Vector128<byte> rev_matrix =
+          Vector128
+              .Create(0b10000000_01000000_00100000_00010000_00001000_00000100_00000010_00000001)
+              .AsByte();
+      return BinaryPrimitives.ReverseEndianness(
+          Gfni.GaloisFieldAffineTransform(as_bytes, rev_matrix, 0).AsUInt64()[0]);
+    }
+#endif
+    return ReverseBitsSw(value);
+  }
 
+  [Pure]
+  [MethodImpl(MethodImplOptions.AggressiveInlining)]
+  public static ulong ReverseBitsSw(ulong value) {
     value = ((value >> 1) & 0x5555555555555555) | ((value & 0x5555555555555555) << 1);
     value = ((value >> 2) & 0x3333333333333333) | ((value & 0x3333333333333333) << 2);
     value = ((value >> 4) & 0x0F0F0F0F0F0F0F0F) | ((value & 0x0F0F0F0F0F0F0F0F) << 4);
@@ -87,10 +118,8 @@ public static partial class BitOps {
   [Pure]
   [MethodImpl(MethodImplOptions.AggressiveInlining)]
   public static ulong ReverseBits(ulong value, int length) {
-    if (length == 64)
-      return ReverseBits(value);
-    if (length == 0)
-      return value;
+    if (length == 64) return ReverseBits(value);
+    if (length == 0) return value;
     if ((uint)length > 64)
       throw new ArgumentOutOfRangeException(nameof(length), length, "[ERROR]: length: [0, 64]");
 
@@ -109,8 +138,7 @@ public static partial class BitOps {
       throw new ArgumentOutOfRangeException(nameof(length), length,
           $"[ERROR]: length: [0, {64 - start}]");
     }
-    if (length <= 1)
-      return value;
+    if (length <= 1) return value;
 
     ulong mask     = Bzhi64(~0ul, length) << start;
     ulong reversed = BitOperations.RotateLeft(ReverseBits(value), 2 * start + length);
