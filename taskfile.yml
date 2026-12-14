@@ -1,0 +1,112 @@
+version: "3"
+
+vars:
+  EXTRA: ""
+  OPTIMIZE: true
+  TFM: net10.0
+  EXTRA_MATRIX:
+    - native
+    - |
+      x86_64
+      DOTNET_EnableHWIntrinsic=0
+    - |
+      x86_64-v2
+      DOTNET_EnableAVX=0 DOTNET_EnablePCLMULQDQ=0 DOTNET_EnableAES=0
+    - |
+      x86_64-v2+
+      DOTNET_EnableAVX=0
+    - |
+      x86_64-v3
+      DOTNET_EnableAVX512F=0 DOTNET_EnablePCLMULQDQ=0 DOTNET_EnableAES=0
+    - |
+      x86_64-v3+
+      DOTNET_EnableAVX512F=0
+    - |
+      x86_64-v4
+      DOTNET_EnableAVXVBMI=0
+    # TODO: use SDE
+    # - |
+    #   x86_64-v4+
+    #   sde -icl --
+
+tasks:
+  default:
+    cmds:
+      - task: run-tests-matrix
+
+  run-tests:
+    vars:
+      EXTRAS: { ref: ".EXTRA | splitLines" }
+    cmds:
+      - echo "Testing for {{index .EXTRAS 0}} with{{if not .OPTIMIZE}}out{{end}} Optimizations."
+      - |
+        {{if lt 1 (len .EXTRAS)}}{{index .EXTRAS 1}}{{end}} \
+          dotnet test -p:Optimize={{.OPTIMIZE}} \
+          {{if lt 2 (len .EXTRAS)}}{{index .EXTRAS 2}}{{end}}
+
+  run-tests-nativeaot:
+    vars:
+      EXTRAS: { ref: ".EXTRA | splitLines" }
+      OUTDIR: ./.cache/build-{{.TFM}}{{if .OPTIMIZE}}-o{{end}}
+    cmds:
+      - echo "Testing for {{.TFM}}-native-aot@{{index .EXTRAS 0}} with{{if not .OPTIMIZE}}out{{end}} Optimizations."
+      - mkdir --parents '{{.OUTDIR}}'
+      - echo "*" > {{.OUTDIR}}/.gitignore
+      # NOTE: SDE still stalls even with AOT
+      - |
+        dotnet publish ./tests/MMOR.NET.Tests.csproj -p:PublishAot \
+          -p:Optimize={{.OPTIMIZE}} --ucr --framework {{.TFM}} \
+          --output {{.OUTDIR}}
+      - "{{if lt 1 (len .EXTRAS)}}{{index .EXTRAS 1}}{{end}} {{.OUTDIR}}/MMOR.NET.Tests {{if lt 2 (len .EXTRAS)}}{{index .EXTRAS 2}}{{end}}"
+
+  run-tests-all:
+    cmds:
+      - task: run-tests
+      - task: run-tests-nativeaot
+
+  run-tests-matrix:
+    cmds:
+      - |
+        level=""
+        if grep -q avx512vmbi /proc/cpuinfo; then
+          level+="x86_64-v4+"
+        elif grep -q avx512f /proc/cpuinfo; then
+          level+="x86_64-v4"
+        else
+          if grep -q avx2 /proc/cpuinfo; then
+            level+="x86_64-v3"
+          elif grep -q sse /proc/cpuinfo; then
+            level+="x86_64-v2"
+          else
+            level+="x86_64"
+          fi
+          if grep -q pclmulqdq /proc/cpuinfo; then
+            level+="+pclmulqdq"
+          fi
+          if grep -q aes /proc/cpuinfo; then
+            level+="+aes"
+          fi
+        fi
+        if grep -q gfni /proc/cpuinfo; then
+          level+="+gfni"
+        fi
+        echo $level
+      - for:
+          matrix:
+            OPTIMIZE: [true, false]
+            EXTRA: { ref: .EXTRA_MATRIX }
+        vars:
+          OPTIMIZE: "{{.ITEM.OPTIMIZE}}"
+          TFM: "{{.ITEM.TFM}}"
+          EXTRA: "{{.ITEM.EXTRA}}"
+        task: run-tests
+      - for:
+          matrix:
+            OPTIMIZE: [true, false]
+            TFM: [net10.0, net8.0]
+            EXTRA: { ref: .EXTRA_MATRIX }
+        vars:
+          OPTIMIZE: "{{.ITEM.OPTIMIZE}}"
+          TFM: "{{.ITEM.TFM}}"
+          EXTRA: "{{.ITEM.EXTRA}}"
+        task: run-tests-nativeaot
