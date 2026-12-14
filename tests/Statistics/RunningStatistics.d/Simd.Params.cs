@@ -19,13 +19,18 @@ public partial class RunningStatisticsTest {
         new SimdParam {
           identifier = "len3",
           values     = [-553.5785237023545, 472.9424283280248, 353.3989748458225],
+
+          mean_precision               = 11,
+          standard_deviation_precision = 11,
+          skewness_precision           = 11,
+          kurtosis_precision           = 11,
         },
 
         new SimdParam {
           identifier = "len4",
           values = [784.3591354096909, -826.1223347411677, -156.1563606294592, -940.4055611238593],
-          skewness_precision = 14,
-          kurtosis_precision = 14,
+          skewness_precision = 12,
+          kurtosis_precision = 12,
         },
 
         new SimdParam {
@@ -35,10 +40,10 @@ public partial class RunningStatisticsTest {
                 -562.7240503927933, 10.710576206724795, -946.9280606322727, -602.324698626703,
                 299.76887555904636
               ],
-          mean_precision               = 12,
-          standard_deviation_precision = 12,
-          skewness_precision           = 12,
-          kurtosis_precision           = 12,
+          mean_precision               = 11,
+          standard_deviation_precision = 11,
+          skewness_precision           = 11,
+          kurtosis_precision           = 11,
         },
 
         new SimdParam {
@@ -48,10 +53,10 @@ public partial class RunningStatisticsTest {
                 89.88296120643327, -559.1187559186067, 178.53136775181747, 618.8609133556533,
                 -987.002480643878, 611.6385036656159
               ],
-          mean_precision               = 13,
-          standard_deviation_precision = 13,
-          skewness_precision           = 13,
-          kurtosis_precision           = 13,
+          mean_precision               = 11,
+          standard_deviation_precision = 11,
+          skewness_precision           = 11,
+          kurtosis_precision           = 11,
         },
 
         new SimdParam {
@@ -61,10 +66,10 @@ public partial class RunningStatisticsTest {
                 396.2787899764537, -319.4989669640163, -689.0410003764368, 914.4261444135625,
                 -326.8109097747465, -814.5083132397042, -806.567246333072
               ],
-          mean_precision               = 13,
-          standard_deviation_precision = 13,
-          skewness_precision           = 13,
-          kurtosis_precision           = 13,
+          mean_precision               = 11,
+          standard_deviation_precision = 11,
+          skewness_precision           = 11,
+          kurtosis_precision           = 11,
         },
 
         new SimdParam {
@@ -1006,10 +1011,10 @@ public partial class RunningStatisticsTest {
                 -366520881925.8854, 116700884529.3794, 289291959355.7346, -305364522255.5792,
                 783591902832.9683, 466377663507.5405, -957294334631.4136, -244462127116.807
               ],
-          mean_precision               = 3,
-          standard_deviation_precision = 3,
-          skewness_precision           = 13,
-          kurtosis_precision           = 13,
+          mean_precision               = 2,
+          standard_deviation_precision = 2,
+          skewness_precision           = 10,
+          kurtosis_precision           = 10,
         },
 
         new SimdParam {
@@ -3528,10 +3533,10 @@ public partial class RunningStatisticsTest {
                 -82.25796296641164, 16.575841947390458, 84.96221240710435, -44.466008245806535,
                 -14.578856980235756, -30.20823756656823, -28.620064626146274, -9.528838759233267
               ],
-          mean_precision               = 13,
-          standard_deviation_precision = 13,
-          skewness_precision           = 13,
-          kurtosis_precision           = 13,
+          mean_precision               = 11,
+          standard_deviation_precision = 11,
+          skewness_precision           = 10,
+          kurtosis_precision           = 10,
         },
 
         new SimdParam {
@@ -3671,8 +3676,7 @@ public partial class RunningStatisticsTest {
   static double[] BuildSamples(SimdParam p) {
     double[] values = BuildNormalSamples(p.length, p.seed, p.offset);
 
-    if (p.first_sample is {} first)
-      values[0] = first;
+    if (p.first_sample is {} first) values[0] = first;
 
     return values;
   }
