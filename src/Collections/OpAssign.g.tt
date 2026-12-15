@@ -17,6 +17,10 @@
     new ( "AndNot@&= ~", new string[] { "ulong", "long", "uint", "int" } ),
     new ( "Mul@*= ", new string[] { "ulong", "long", "uint", "int", "ushort", "short", "double", "float" } ),
   };
+  string[] kSmallTypes = new string[] {
+    "ushort", "short",
+    "byte", "sbyte",
+  };
   string contents = File.ReadAllText(original_path);
 
   int first = contents.IndexOf('{') + 1;
@@ -37,6 +41,14 @@
     code = code.Replace(kOrgFuncSymb, op[1]);
     foreach (string __type in __types) {
       string code_type = code.Replace("ulong", __type);
+      if (__type.Contains("byte") || __type.Contains("short")) {
+        int sta = code_type.IndexOf("#if NET");
+        while (sta > 0) {
+          int end = code_type.IndexOf("#endif");
+          code_type = code_type.Remove(sta, end - sta + 6);
+          sta = code_type.IndexOf("#if NET");
+        }
+      }
       Write(code_type);
       Write("\n");
     }
