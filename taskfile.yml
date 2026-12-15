@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
 version: "3"
 
 vars:
@@ -23,7 +24,7 @@ vars:
       DOTNET_EnableAVX512F=0
     - |
       x86_64-v4
-      DOTNET_EnableAVXVBMI=0
+      DOTNET_EnableAVXVBMI=0 DOTNET_EnableAVXVBMI2=0
     # TODO: use SDE
     # - |
     #   x86_64-v4+
@@ -37,19 +38,21 @@ tasks:
   run-tests:
     vars:
       EXTRAS: { ref: ".EXTRA | splitLines" }
+      ID: '{{index .EXTRAS 0}} with{{if eq .OPTIMIZE "false"}}out{{end}} Optimizations'
     cmds:
-      - echo "Testing for {{index .EXTRAS 0}} with{{if not .OPTIMIZE}}out{{end}} Optimizations."
+      - echo "Testing for {{.ID}}."
       - |
         {{if lt 1 (len .EXTRAS)}}{{index .EXTRAS 1}}{{end}} \
-          dotnet test -p:Optimize={{.OPTIMIZE}} \
+          dotnet test ./tests/MMOR.NET.Tests.csproj -p:Optimize={{.OPTIMIZE}} \
           {{if lt 2 (len .EXTRAS)}}{{index .EXTRAS 2}}{{end}}
 
   run-tests-nativeaot:
     vars:
       EXTRAS: { ref: ".EXTRA | splitLines" }
-      OUTDIR: ./.cache/build-{{.TFM}}{{if .OPTIMIZE}}-o{{end}}
+      OUTDIR: ./.cache/build-{{.TFM}}{{eq .OPTIMIZE "false"}}-o{{end}}
+      ID: '{{.TFM}}-native-aot@{{index .EXTRAS 0}} with{{if eq .OPTIMIZE "false"}}out{{end}} Optimizations'
     cmds:
-      - echo "Testing for {{.TFM}}-native-aot@{{index .EXTRAS 0}} with{{if not .OPTIMIZE}}out{{end}} Optimizations."
+      - echo 'Testing for {{.ID}}.'
       - mkdir --parents '{{.OUTDIR}}'
       - echo "*" > {{.OUTDIR}}/.gitignore
       # NOTE: SDE still stalls even with AOT
@@ -68,7 +71,7 @@ tasks:
     cmds:
       - |
         level=""
-        if grep -q avx512vmbi /proc/cpuinfo; then
+        if grep -q avx512vbmi /proc/cpuinfo; then
           level+="x86_64-v4+"
         elif grep -q avx512f /proc/cpuinfo; then
           level+="x86_64-v4"
