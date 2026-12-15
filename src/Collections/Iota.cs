@@ -26,7 +26,7 @@ public static partial class CollectionUtils {
       int length_epi               = self_epi.Length;
       for (int i = 0; i < length_epi; ++i) {
         self_epi[i] = curr_epi;
-        curr_epi += kUInt64IotaBase;
+        curr_epi += kUInt64IotaInc;
       }
     }
   scalar_tail:
@@ -57,7 +57,7 @@ public static partial class CollectionUtils {
       int length_epi             = self_epi.Length;
       for (int i = 0; i < length_epi; ++i) {
         self_epi[i] = curr_epi;
-        curr_epi += kInt32IotaBase;
+        curr_epi += kInt32IotaInc;
       }
     }
   scalar_tail:
@@ -88,7 +88,7 @@ public static partial class CollectionUtils {
       int length_epi                = self_epi.Length;
       for (int i = 0; i < length_epi; ++i) {
         self_epi[i] = curr_epi;
-        curr_epi += kDoubleIotaBase;
+        curr_epi += kDoubleIotaInc;
       }
     }
   scalar_tail:
