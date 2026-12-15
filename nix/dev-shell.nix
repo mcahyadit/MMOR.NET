@@ -52,7 +52,7 @@ _: {
             ];
           })
         ])
-        ++ self'.packages.intel-sde;
+        ++ [self'.packages.intel-sde];
       env = {
         inherit (self'.packages.default) DOTNET_ROOT;
       };
