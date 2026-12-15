@@ -27,7 +27,7 @@ _: {
         done
       '';
     };
-    devShells.default = pkgs.mkShellNoCC {
+    devShells.default = pkgs.mkShell {
       inputsFrom = builtins.attrValues self'.packages ++ [config.treefmt.build.devShell];
       packages =
         (with pkgs; [
