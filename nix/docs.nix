@@ -22,13 +22,13 @@
   };
 
   nf-css = pkgs.fetchurl {
-    url = "https://raw.githubusercontent.com/ryanoasis/nerd-fonts/refs/heads/master/css/nerd-fonts-generated.min.css";
-    sha256 = "sha256-B/CjCZtU+ZLBfrNzUKCAlNffeh7a5S/o5oYG9Vsm0DQ=";
+    url = "https://raw.githubusercontent.com/ryanoasis/nerd-fonts/refs/tags/v3.5.1/css/nerd-fonts-generated.min.css";
+    sha256 = "sha256-xmWR7SSciRbCKD44pQz2+TdsdoiUMHa3ByQsqJVfLMs=";
   };
 
   nf-ttf = fetchTarball {
-    url = "https://github.com/ryanoasis/nerd-fonts/releases/download/v3.4.0/NerdFontsSymbolsOnly.tar.xz";
-    sha256 = "sha256:09q0in7g136h6fj1pzz020av43pcqyzhr6zhv25zmskxraw88hh3";
+    url = "https://github.com/ryanoasis/nerd-fonts/releases/download/v3.5.1/NerdFontsSymbolsOnly.tar.xz";
+    sha256 = "sha256-vMr9A7F3dXhU66Kdnd8JO1cL3wZ007wOTP3OHukhF78=";
   };
 in
   pkgs.stdenvNoCC.mkDerivation {
