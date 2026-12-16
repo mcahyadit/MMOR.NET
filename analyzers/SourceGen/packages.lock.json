@@ -4,9 +4,9 @@
     ".NETStandard,Version=v2.0": {
       "ANcpLua.Roslyn.Utilities.Sources": {
         "type": "Direct",
-        "requested": "[3.0.2, )",
-        "resolved": "3.0.2",
-        "contentHash": "DIukLzge8xUT2rzq4cJFPiv38d/ViHfN6u1i/dxVri3AuojDcGeH7WHKzg7mWqc4BnAVxYPol1CbXL+OwKUf0g=="
+        "requested": "[6.0.16, )",
+        "resolved": "6.0.16",
+        "contentHash": "sK0/EAURIL/Df6liJmHewfc3RSkO06LDwBkjBrO4c+SBSx0F4/387qntTXDiHRTW2tUePUso/tsne5n0c/awng=="
       },
       "Microsoft.CodeAnalysis.Analyzers": {
         "type": "Direct",
