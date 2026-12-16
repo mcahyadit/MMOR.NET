@@ -116,20 +116,29 @@ public static class EnumOps {
   [MethodImpl(MethodImplOptions.AggressiveInlining)]
   public static bool ContainsFlag<T>(this T value, T flag)
       where T : unmanaged, Enum {
-    if (EqualityComparer<T>.Default.Equals(flag, (T)Enum.ToObject(typeof(T), 0)))
-      return EqualityComparer<T>.Default.Equals(value, (T)Enum.ToObject(typeof(T), 0));
-    else
-      return Unsafe.SizeOf<T>() switch {
-        sizeof(byte) =>
-            (BitCast<T, byte>(value) & BitCast<T, byte>(flag)) == BitCast<T, byte>(flag),
-        sizeof(ushort) =>
-            (BitCast<T, ushort>(value) & BitCast<T, ushort>(flag)) == BitCast<T, ushort>(flag),
-        sizeof(uint) =>
-            (BitCast<T, uint>(value) & BitCast<T, uint>(flag)) == BitCast<T, uint>(flag),
-        sizeof(ulong) =>
-            (BitCast<T, ulong>(value) & BitCast<T, ulong>(flag)) == BitCast<T, ulong>(flag),
-        _ => ThrowUnsupported2<T>(),
-      };
+    switch (Unsafe.SizeOf<T>()) {
+      case sizeof(byte): {
+        byte c_value = BitCast<T, byte>(value);
+        byte c_flag  = BitCast<T, byte>(flag);
+        return (c_flag == 0 && c_value == 0) || ((c_value & c_flag) == c_flag);
+      }
+      case sizeof(ushort): {
+        ushort c_value = BitCast<T, ushort>(value);
+        ushort c_flag  = BitCast<T, ushort>(flag);
+        return (c_flag == 0 && c_value == 0) || ((c_value & c_flag) == c_flag);
+      }
+      case sizeof(uint): {
+        uint c_value = BitCast<T, uint>(value);
+        uint c_flag  = BitCast<T, uint>(flag);
+        return (c_flag == 0 && c_value == 0) || ((c_value & c_flag) == c_flag);
+      }
+      case sizeof(ulong): {
+        ulong c_value = BitCast<T, ulong>(value);
+        ulong c_flag  = BitCast<T, ulong>(flag);
+        return (c_flag == 0 && c_value == 0) || ((c_value & c_flag) == c_flag);
+      }
+      default: return ThrowUnsupported2<T>();
+    }
   }
 
   [MethodImpl(MethodImplOptions.AggressiveInlining)]
