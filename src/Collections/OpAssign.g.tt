@@ -6,12 +6,12 @@
 
 <#
   string original_path = this.Host.ResolvePath("OpAssign.cs");
-  string kOrgFuncName = "Add";
-  string kOrgFuncSymb = "+= ";
+  string kOrgFuncName = "Sub";
+  string kOrgFuncSymb = "-= ";
   KeyValuePair<string, string[]>[] kTypeOpMap = new KeyValuePair<string, string[]>[] {
-    new ( "Add@+= ", new string[] { "long", "uint", "int", "ushort", "short", "byte", "sbyte", "double", "float" } ),
-    new ( "Sub@-= ", new string[] { "ulong", "long", "uint", "int", "ushort", "short", "byte", "sbyte", "double", "float" } ),
-    new ( "Xor@|= ", new string[] { "ulong", "long", "uint", "int", "ushort", "short", "byte", "sbyte" } ),
+    new ( "Add@+= ", new string[] { "ulong", "long", "uint", "int", "ushort", "short", "byte", "sbyte", "double", "float" } ),
+    new ( "Sub@-= ", new string[] { "long", "uint", "int", "ushort", "short", "byte", "sbyte", "double", "float" } ),
+    new ( "Xor@^= ", new string[] { "ulong", "long", "uint", "int", "ushort", "short", "byte", "sbyte" } ),
     new ( "Or@|= ", new string[] { "ulong", "long", "uint", "int", "ushort", "short", "byte", "sbyte" } ),
     new ( "And@&= ", new string[] { "ulong", "long", "uint", "int", "ushort", "short", "byte", "sbyte" } ),
     new ( "AndNot@&= ~", new string[] { "ulong", "long", "uint", "int" } ),
