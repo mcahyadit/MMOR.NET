@@ -64,6 +64,11 @@ public static class RandUtils {
     return z ^ (z >> 15);
   }
 
+  /**
+   * <summary>
+   *  Performs Fisher-Yates shuffle.
+   * </summary>
+   */
   public static void ShuffleArray<T, TRandom>(this in Span<T> arr, TRandom rng)
       where TRandom : IRandom {
     int length = arr.Length;
@@ -87,8 +92,7 @@ public static class RandUtils {
    */
   public static int GetRandomActiveBit<T>(ulong bitmask, T rng)
       where T : IRandom {
-    if (bitmask == 0)
-      return -1;
+    if (bitmask == 0) return -1;
 
     int count  = BitOperations.PopCount(bitmask);
     int target = rng.NextInt(0, count);

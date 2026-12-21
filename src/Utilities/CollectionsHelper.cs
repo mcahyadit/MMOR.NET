@@ -83,39 +83,6 @@ namespace MMOR.NET.Utilities {
       foreach (TKey key in dict.Keys) dict[key] = function(dict, key);
     }
 
-    /// <summary>
-    ///     <br /> -+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-    ///     <br /> - Based of
-    ///     <see
-    ///     href="https://www.geeksforgeeks.org/shuffle-a-given-array-using-fisher-yates-shuffle-algorithm/">
-    ///         Fisher-Yates
-    ///         Shuffle Algorithm
-    ///     </see>
-    ///     .
-    ///     <br /> - Takes optional <see cref="IRandom" /> for custom RNGs.
-    ///     <br /> -+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-    /// </summary>
-    public static void ShuffleInplace<T>(this IList<T> list, IRandom? rng = null) {
-      rng     ??= PCG.global;
-      int len   = list.Count;
-
-      for (int indexCurrent = len - 1; indexCurrent > 0; indexCurrent--) {
-        int indexRand                         = rng.NextInt(0, indexCurrent + 1);
-        (list[indexCurrent], list[indexRand]) = (list[indexRand], list[indexCurrent]);
-      }
-    }
-
-    /// <summary>
-    ///     <inheritdoc cref="ShuffleInplace" />
-    ///     <br /> - This one returns a copy instead of shuffling the original.
-    ///     <br /> -+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-    /// </summary>
-    public static IList<T> Shuffle<T>(this IReadOnlyList<T> list, IRandom? rng = null) {
-      List<T> outList = list.ToList();
-      outList.ShuffleInplace(rng);
-      return outList;
-    }
-
     //-+-+-+-+-+-+-+-+
     // Safe Getter
     //-+-+-+-+-+-+-+-+
