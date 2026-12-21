@@ -81,6 +81,7 @@ public class PrefixSumBench {
     }
   }
 
+#if NET10_0_OR_GREATER
   [Benchmark]
   public int PrefixSumInPlaceAvx2MaskLoad() {
     Array.Copy(template_, work_, N);
@@ -118,6 +119,7 @@ public class PrefixSumBench {
       }
     }
   }
+#endif
 
   [Benchmark]
   public int PrefixSumInPlaceAvx2ScalarTail() {
