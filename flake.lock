@@ -56,11 +56,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796465486,
-        "narHash": "sha256-PCm0n8cfgjRAWVrkQA1UAOkYgioHW3N90202VaHB15I=",
+        "lastModified": 1798274048,
+        "narHash": "sha256-EjnUDQ7nF9bVv6NN1ZR/eFgKGCi6TPcFmmU9ngYDWeI=",
         "owner": "mdarocha",
         "repo": "nuget-packageslock2nix",
-        "rev": "a94594ed8985cbb153313ba966f8caf3142ad553",
+        "rev": "ed768712823f25a5cf57b3b4b1f08ec9c5634b62",
         "type": "github"
       },
       "original": {
